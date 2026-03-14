@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Асинхронна робота з файлами в Node.js</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Перейти до контенту</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-text">
+        <span class="badge">Node.js · fs.promises · async/await</span>
+        <h1>Асинхронна робота з файлами в Node.js</h1>
+        <p class="subtitle">Демо-лабораторія для роботи з файловою системою</p>
+      </div>
+      <div class="header-code" aria-hidden="true">
+        <pre><code>const fs = require('fs').promises;
+
+async function read() {
+  const text = await fs.readFile('file.txt', 'utf8');
+  console.log(text);
+}</code></pre>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="main">
+    <section class="card card-theory" aria-labelledby="theory-heading">
+      <header class="section-header">
+        <span class="pill pill-1" aria-hidden="true">01</span>
+        <div>
+          <h2 id="theory-heading">Що таке асинхронна робота з файлами?</h2>
+          <p class="section-desc">Node.js не блокує головний потік — операції з диском виконуються у фоні.</p>
+        </div>
+      </header>
+      <div class="theory-grid">
+        <div class="theory-content">
+          <p>Модуль <code>fs</code> має проміс-версію <code>fs.promises</code>. З нею зручно працювати через <code>async/await</code>:</p>
+          <ul>
+            <li><code>fs.readFile(path, encoding)</code> — читання файлу</li>
+            <li><code>fs.writeFile(path, data)</code> — запис файлу</li>
+            <li><code>fs.readdir(path)</code> — список файлів у папці</li>
+            <li><code>fs.stat(path)</code> — метадані (розмір, тип)</li>
+            <li><code>fs.mkdir(path, { recursive: true })</code> — створення папок</li>
+          </ul>
+        </div>
+        <aside class="theory-note">
+          <h3>Чому це важливо?</h3>
+          <p>Асинхронний I/O дозволяє обробляти багато запитів без блокування під час читання/запису. На цій сторінці бекенд працює з папкою <code>data/</code> асинхронно.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="card card-demo" aria-labelledby="explorer-heading">
+      <header class="section-header">
+        <span class="pill pill-2" aria-hidden="true">02</span>
+        <div>
+          <h2 id="explorer-heading">Файловий експлорер</h2>
+          <p class="section-desc">Дії нижче викликають реальні асинхронні операції на сервері.</p>
+        </div>
+      </header>
+      <div class="demo-grid">
+        <div class="panel panel-files">
+          <div class="panel-head">
+            <span class="panel-title">Файли у <code>data/</code></span>
+            <button type="button" id="btnRefresh" class="btn btn-outline">Оновити</button>
+          </div>
+          <ul id="fileList" class="file-list" role="list"></ul>
+          <p id="listStatus" class="status" aria-live="polite"></p>
+        </div>
+        <div class="panel panel-viewer">
+          <div class="panel-head">
+            <span class="panel-title">Перегляд файлу</span>
+          </div>
+          <p class="hint">Клікніть по файлу зліва або введіть ім'я:</p>
+          <div class="input-row">
+            <input type="text" id="fileName" placeholder="наприклад sample.txt" aria-label="Ім'я файлу">
+            <button type="button" id="btnRead" class="btn">Прочитати</button>
+          </div>
+          <pre id="fileContent" class="file-content" aria-label="Вміст файлу"></pre>
+          <p id="readStatus" class="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card card-demo" aria-labelledby="create-heading">
+      <header class="section-header">
+        <span class="pill pill-3" aria-hidden="true">03</span>
+        <div>
+          <h2 id="create-heading">Створити файл</h2>
+          <p class="section-desc">Запишіть текст у новий файл і перегляньте його в списку.</p>
+        </div>
+      </header>
+      <div class="demo-grid demo-grid-create">
+        <div class="panel">
+          <form class="create-form" id="createForm" novalidate>
+            <label class="label" for="newFileName">Ім'я файлу</label>
+            <input type="text" id="newFileName" placeholder="note.txt" required>
+            <label class="label" for="newFileContent">Вміст</label>
+            <textarea id="newFileContent" rows="5" placeholder="Текст файлу…"></textarea>
+            <button type="submit" id="btnCreate" class="btn btn-primary">Зберегти файл</button>
+          </form>
+          <p id="createStatus" class="status" aria-live="polite"></p>
+        </div>
+        <aside class="panel panel-tips">
+          <h3>Під капотом</h3>
+          <ol class="steps">
+            <li><span>1.</span> Браузер надсилає <code>POST /api/files</code> з JSON <code>{ name, content }</code>.</li>
+            <li><span>2.</span> Сервер: <code>await fs.mkdir('data', { recursive: true })</code>.</li>
+            <li><span>3.</span> Потім <code>await fs.writeFile('data/&lt;name&gt;', content)</code>.</li>
+            <li><span>4.</span> Список файлів оновлюється.</li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="card card-demo" aria-labelledby="compress-heading">
+      <header class="section-header">
+        <span class="pill pill-4" aria-hidden="true">04</span>
+        <div>
+          <h2 id="compress-heading">Компресія та декомпресія (gzip)</h2>
+          <p class="section-desc">Стисніть файл у .gz або розпакуйте архів.</p>
+        </div>
+      </header>
+      <div class="demo-grid demo-grid-create">
+        <div class="panel">
+          <div class="compress-row">
+            <div class="compress-block">
+              <h3>Стиснути файл</h3>
+              <p class="hint">Вкажіть ім'я файлу зі списку (наприклад <code>note.txt</code>). Буде створено <code>note.txt.gz</code>.</p>
+              <div class="input-row">
+                <input type="text" id="compressFileName" placeholder="note.txt" aria-label="Ім'я файлу для стиснення">
+                <button type="button" id="btnCompress" class="btn">Стиснути</button>
+              </div>
+              <p id="compressStatus" class="status" aria-live="polite"></p>
+            </div>
+            <div class="compress-block">
+              <h3>Розпакувати файл</h3>
+              <p class="hint">Вкажіть ім'я файлу .gz (наприклад <code>note.txt.gz</code>). Буде створено файл без .gz.</p>
+              <div class="input-row">
+                <input type="text" id="decompressFileName" placeholder="note.txt.gz" aria-label="Ім'я .gz файлу">
+                <button type="button" id="btnDecompress" class="btn">Розпакувати</button>
+              </div>
+              <p id="decompressStatus" class="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <aside class="panel panel-tips">
+          <h3>Як це працює</h3>
+          <ol class="steps">
+            <li><span>1.</span> Стиснення: <code>POST /api/files/compress</code> з <code>{ name }</code>. Сервер читає файл, викликає <code>zlib.gzip()</code>, зберігає як <code>ім'я.gz</code>.</li>
+            <li><span>2.</span> Розпакування: <code>POST /api/files/decompress</code> з <code>{ name: "файл.gz" }</code>. Сервер викликає <code>zlib.gunzip()</code>, зберігає результат без .gz.</li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Сервер: Node.js <code>http</code> + <code>fs.promises</code>. Усі операції з файлами — асинхронні.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

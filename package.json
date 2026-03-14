@@ -1,0 +1,14 @@
+{
+  "name": "home-work-55",
+  "version": "1.0.0",
+  "description": "Сайт: асинхронна робота з файлами в Node.js",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "homework": "node main.js",
+    "homework:demo": "node run-demo.js"
+  },
+  "keywords": ["node", "fs", "async", "files"],
+  "license": "MIT"
+}
